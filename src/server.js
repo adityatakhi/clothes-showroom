@@ -76,8 +76,9 @@ function serveFile(res,path,cache=false) {
   send(res,200,readFileSync(path),type,cache?{'Cache-Control':'public,max-age=86400'}:{});return true;
 }
 function originFor(req) {
-  if(/^https?:\/\/[a-z0-9.:-]+$/i.test(process.env.SITE_URL||'')) return process.env.SITE_URL.replace(/\/$/,'');
-  return `http://${req.headers.host||'localhost:'+port}`;
+  if(/^https?:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(process.env.SITE_URL||'')) return process.env.SITE_URL.replace(/\/$/,'');
+  const protocol=(req.headers['x-forwarded-proto']||'http').split(',')[0].trim();
+  return `${protocol==='https'?'https':'http'}://${req.headers.host||'localhost:'+port}`;
 }
 function discoveryScope(d,path) {
   if(['/shop','/search'].includes(path))return {};
@@ -187,4 +188,5 @@ const server=createServer(async(req,res)=>{
     }
   }
 });
-server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`VÉRA STUDIO listening on http://localhost:${port}`));
+export const handler=(req,res)=>server.emit('request',req,res);
+if(!process.env.VERCEL)server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`VÉRA STUDIO listening on http://localhost:${port}`));

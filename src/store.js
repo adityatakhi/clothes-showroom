@@ -1,11 +1,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import * as seed from './seed.js';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
-export const dataDir = process.env.DATA_DIR || join(root, 'data');
+export const dataDir = process.env.DATA_DIR || (process.env.VERCEL ? join(tmpdir(), 'clothes-showroom-data') : join(root, 'data'));
 mkdirSync(join(dataDir, 'uploads'), { recursive: true });
 export const db = new DatabaseSync(join(dataDir, 'catalogue.sqlite'));
 db.exec(`

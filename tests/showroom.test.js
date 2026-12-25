@@ -32,6 +32,29 @@ test('Contact actions use only configured details',()=>{
   for(const part of ['Test piece','TEST','M','Blue','https://example.test/products/test'])assert.ok(message.includes(part));
 });
 async function freePort(){const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const port=s.address().port;await new Promise(r=>s.close(r));return port;}
+test('Vercel function adapter serves the site and catalogue API',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'vera-vercel-test-')),port=await freePort();
+  const child=spawn(process.execPath,['--input-type=module','-e',`import {createServer} from 'node:http';import handler from './api/index.js';createServer(handler).listen(${port},'127.0.0.1',()=>console.log('ready'));`],{cwd:root,env:{...process.env,VERCEL:'1',DATA_DIR:dir,PORT:String(port),ADMIN_PASSWORD:'',SITE_URL:'https://showroom.example'},stdio:['ignore','pipe','pipe']});
+  try{
+    await new Promise((resolve,reject)=>{
+      let output='';
+      const timeout=setTimeout(()=>reject(Error('Vercel adapter did not start. '+output)),10000);
+      child.stdout.on('data',chunk=>{output+=chunk;if(output.includes('ready')){clearTimeout(timeout);resolve();}});
+      child.stderr.on('data',chunk=>output+=chunk);
+      child.once('error',reject);
+      child.once('exit',code=>reject(Error('Vercel adapter exited '+code+'. '+output)));
+    });
+    const home=await fetch('http://127.0.0.1:'+port+'/');
+    assert.equal(home.status,200);
+    assert.ok((await home.text()).includes('https://showroom.example/'));
+    const catalogue=await fetch('http://127.0.0.1:'+port+'/api/catalogue');
+    assert.equal(catalogue.status,200);
+    assert.equal((await catalogue.json()).products.length,29);
+  }finally{
+    if(child.exitCode===null){child.kill();await once(child,'exit');}
+    rmSync(dir,{recursive:true,force:true});
+  }
+});
 test('Catalogue, owner workflow, images and persistence',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'vera-test-')),port=await freePort(),base='http://127.0.0.1:'+port;
   let child,cookie='';

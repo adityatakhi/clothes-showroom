@@ -35,6 +35,12 @@ The database and uploaded images live in `data/` by default. Set `DATA_DIR` to a
 
 Run one application instance per SQLite database on a persistent local disk. Ephemeral serverless filesystems and independently scaled instances are unsuitable for this storage arrangement. For multi-instance hosting, migrate the catalogue and uploads to a shared database and object storage first.
 
+### Vercel
+
+The Vercel adapter serves the existing Node.js application through a Node.js function and keeps static assets in `public/`. Vercel's function filesystem is temporary: the starter catalogue is seeded for new instances, and owner edits, sessions and uploaded images are not durable across instance restarts or separate instances. Use this deployment for a public demo only; connect durable database and object storage before relying on the owner workspace for live catalogue management.
+
+The database defaults to a temporary directory on Vercel. Configure `ADMIN_PASSWORD` and `SITE_URL` in the Vercel project's private environment variables. Keep `INDEX_SITE` unset or `false` until demo content has been replaced and approved.
+
 Configure the following in the hosting environment.
 
 | Setting | Purpose |
