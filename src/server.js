@@ -189,4 +189,5 @@ const server=createServer(async(req,res)=>{
   }
 });
 export const handler=(req,res)=>server.emit('request',req,res);
+export default handler;
 if(!process.env.VERCEL)server.listen(port,process.env.HOST||'127.0.0.1',()=>console.log(`VÉRA STUDIO listening on http://localhost:${port}`));

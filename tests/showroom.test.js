@@ -34,7 +34,7 @@ test('Contact actions use only configured details',()=>{
 async function freePort(){const s=createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const port=s.address().port;await new Promise(r=>s.close(r));return port;}
 test('Vercel function adapter serves the site and catalogue API',async()=>{
   const dir=mkdtempSync(join(tmpdir(),'vera-vercel-test-')),port=await freePort();
-  const child=spawn(process.execPath,['--input-type=module','-e',`import {createServer} from 'node:http';import handler from './api/index.js';createServer(handler).listen(${port},'127.0.0.1',()=>console.log('ready'));`],{cwd:root,env:{...process.env,VERCEL:'1',DATA_DIR:dir,PORT:String(port),ADMIN_PASSWORD:'',SITE_URL:'https://showroom.example'},stdio:['ignore','pipe','pipe']});
+  const child=spawn(process.execPath,['--input-type=module','-e',`import {createServer} from 'node:http';import handler from './src/server.js';createServer(handler).listen(${port},'127.0.0.1',()=>console.log('ready'));`],{cwd:root,env:{...process.env,VERCEL:'1',DATA_DIR:dir,PORT:String(port),ADMIN_PASSWORD:'',SITE_URL:'https://showroom.example'},stdio:['ignore','pipe','pipe']});
   try{
     await new Promise((resolve,reject)=>{
       let output='';
